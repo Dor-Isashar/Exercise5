@@ -1,5 +1,5 @@
 import sys
-from PySide6.QtWidgets import QApplication, QWidget, QVBoxLayout, QHBoxLayout, QGridLayout,QLabel, QSlider, QDoubleSpinBox, QPushButton, QFrame
+from PySide6.QtWidgets import QApplication, QWidget, QVBoxLayout, QHBoxLayout, QGridLayout,QLabel, QSlider, QDoubleSpinBox, QPushButton, QFrame,QCheckBox
 from PySide6.QtCore import Qt, QTimer
 
 from GraphWindow import GraphWindow
@@ -117,6 +117,14 @@ class HeatTransfer(QWidget):
         self.about_btn = QPushButton("About")
         self.about_btn.clicked.connect(self.about_window.show)
 
+        self.auto_stop_cb = QCheckBox("Auto-stop")
+        self.auto_stop_cb.setChecked(True)
+
+        center_buttons.addWidget(self.start_btn)
+        center_buttons.addWidget(self.graphs_btn)
+        center_buttons.addWidget(self.about_btn)
+        center_buttons.addWidget(self.auto_stop_cb)
+
         center_buttons.addWidget(self.start_btn)
         center_buttons.addWidget(self.graphs_btn)
         center_buttons.addWidget(self.about_btn)
@@ -192,7 +200,7 @@ class HeatTransfer(QWidget):
             self.start_btn.setText("Start")
             self.timer.stop()
 
-    def timer_method(self):
+    def timer_method(self):                
         sigma = self.cond_spin.value()
         t1 = self.body_1.temperature
         t2 = self.body_2.temperature
@@ -218,7 +226,12 @@ class HeatTransfer(QWidget):
 
         self.set_body_color(self.body_1_frame, new_t1)
         self.set_body_color(self.body_2_frame, new_t2)
-
+        
+        if self.auto_stop_cb.isChecked() and abs(new_t1 - new_t2) < 0.1:
+            self.timer.stop()
+            self.start_btn.setChecked(False)
+            self.start_btn.setText("Start")
+        
 if __name__ == "__main__":
     app = QApplication(sys.argv)
     window = HeatTransfer()
