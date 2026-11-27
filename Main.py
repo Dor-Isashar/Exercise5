@@ -1,16 +1,24 @@
 import sys
 from PySide6.QtWidgets import QApplication, QWidget, QVBoxLayout, QHBoxLayout, QGridLayout,QLabel, QSlider, QDoubleSpinBox, QPushButton, QFrame
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QTimer
 
 from GraphWindow import GraphWindow
 from About import AboutWindow
-
+from Body import Body
 
 class HeatTransfer(QWidget):
     def __init__(self):
         super().__init__()
         self.graph_window = GraphWindow(self)
         self.about_window = AboutWindow()
+        
+        self.body_1 = None
+        self.body_2 = None
+        self.dt = 0.1
+        
+        self.timer = QTimer()
+        self.timer.timeout.connect(self.timer_method)        
+        
         self.setupUI()
 
     def setupUI(self):
@@ -24,10 +32,10 @@ class HeatTransfer(QWidget):
         self.slider_1 = QSlider(Qt.Vertical)
         self.slider_1.setRange(0, 200)
         self.slider_1.setValue(200)
+        self.slider_1.valueChanged.connect(self.left_temperature_changed)
 
         self.body_1_frame = QFrame()
-        self.body_1_frame.setFixedSize(100, 140)
-        self.body_1_frame.setStyleSheet("background-color: red; border-radius: 6px;")
+        self.body_1_frame.setFixedSize(100, 140)        
 
         middle_top_layout = QVBoxLayout()
         middle_top_layout.addStretch()
@@ -51,12 +59,12 @@ class HeatTransfer(QWidget):
         middle_top_layout.addStretch()
 
         self.body_2_frame = QFrame()
-        self.body_2_frame.setFixedSize(100, 140)
-        self.body_2_frame.setStyleSheet("background-color: black; border-radius: 6px;")
+        self.body_2_frame.setFixedSize(100, 140)        
 
         self.slider_2 = QSlider(Qt.Vertical)
         self.slider_2.setRange(0, 200)
         self.slider_2.setValue(0)
+        self.slider_2.valueChanged.connect(self.right_temperature_changed)
 
         top_layout.addWidget(self.slider_1)
         top_layout.addSpacing(10)
@@ -96,7 +104,8 @@ class HeatTransfer(QWidget):
         center_buttons = QVBoxLayout()
         self.start_btn = QPushButton("Start")
         self.start_btn.setCheckable(True)
-
+        self.start_btn.clicked.connect(self.start_stop_button_method)
+        
         self.graphs_btn = QPushButton("Graphs")
         self.graphs_btn.clicked.connect(self.graph_window.show)
 
@@ -137,6 +146,63 @@ class HeatTransfer(QWidget):
 
         main_layout.addLayout(bottom_layout)
 
+        self.left_temperature_changed()
+        self.right_temperature_changed()
+
+    def set_body_color(self, frame, temp):        
+        red = int((temp / 200) * 255)
+        red = max(0, min(255, red))
+        frame.setStyleSheet(f"background-color: rgb({red}, 0, 0); border-radius: 6px;")
+    
+    def left_temperature_changed(self):
+        temp = self.slider_1.value()
+        self.temp_1_label.setText(f"{temp:.1f} °C")
+        self.set_body_color(self.body_1_frame, temp)
+    
+    def right_temperature_changed(self):
+        temp = self.slider_2.value()
+        self.temp_2_label.setText(f"{temp:.1f} °C")
+        self.set_body_color(self.body_2_frame, temp)
+
+    def start_stop_button_method(self):
+        if self.start_btn.isChecked():
+            self.start_btn.setText("Stop")            
+            self.body_1 = Body(
+                self.mass_1_spin.value(),
+                self.hcap_1_spin.value(),
+                self.slider_1.value()
+            )
+            self.body_2 = Body(
+                self.mass_2_spin.value(),
+                self.hcap_2_spin.value(),
+                self.slider_2.value()
+            )
+            self.timer.start(int(self.dt * 1000))
+        else:
+            self.start_btn.setText("Start")
+            self.timer.stop()
+
+    def timer_method(self):
+        sigma = self.cond_spin.value()
+        t1 = self.body_1.temperature
+        t2 = self.body_2.temperature
+        
+        i1 = sigma * (t2 - t1)
+        i2 = sigma * (t1 - t2)
+        q1 = i1 * self.dt
+        q2 = i2 * self.dt
+        
+        new_t1 = self.body_1.add_heat(q1)
+        new_t2 = self.body_2.add_heat(q2)
+        
+        self.slider_1.setValue(int(round(new_t1)))
+        self.slider_2.setValue(int(round(new_t2)))
+
+        self.temp_1_label.setText(f"{new_t1:.1f} °C")
+        self.temp_2_label.setText(f"{new_t2:.1f} °C")
+
+        self.set_body_color(self.body_1_frame, new_t1)
+        self.set_body_color(self.body_2_frame, new_t2)
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
