@@ -16,6 +16,11 @@ class HeatTransfer(QWidget):
         self.body_2 = None
         self.dt = 0.1
         
+        self.current_time = 0
+        self.time_history = []
+        self.body1_temp_history = []
+        self.body2_temp_history = []
+        
         self.timer = QTimer()
         self.timer.timeout.connect(self.timer_method)        
         
@@ -178,6 +183,11 @@ class HeatTransfer(QWidget):
                 self.slider_2.value()
             )
             self.timer.start(int(self.dt * 1000))
+            
+            self.current_time = 0
+            self.time_history = [0]
+            self.body1_temp_history = [self.body_1.temperature]
+            self.body2_temp_history = [self.body_2.temperature]
         else:
             self.start_btn.setText("Start")
             self.timer.stop()
@@ -194,6 +204,11 @@ class HeatTransfer(QWidget):
         
         new_t1 = self.body_1.add_heat(q1)
         new_t2 = self.body_2.add_heat(q2)
+                
+        self.current_time += self.dt
+        self.time_history.append(self.current_time)
+        self.body1_temp_history.append(new_t1)
+        self.body2_temp_history.append(new_t2)
         
         self.slider_1.setValue(int(round(new_t1)))
         self.slider_2.setValue(int(round(new_t2)))
