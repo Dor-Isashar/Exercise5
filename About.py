@@ -11,7 +11,7 @@ class AboutWindow(QWidget):
     def __init__(self):
         super().__init__()
         self.setWindowTitle("About")
-        self.setFixedSize(420, 620)
+        self.setFixedSize(420, 640)
         self.setStyleSheet("background-color: #1e1e1e;")
 
         layout = QVBoxLayout(self)
@@ -27,7 +27,13 @@ class AboutWindow(QWidget):
         )
         pixmap = QPixmap(str(PROJECT_ROOT / "profile.jpg"))
         if not pixmap.isNull():
-            self.image_label.setPixmap(pixmap.scaled(150, 180, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation))
+            self.image_label.setPixmap(
+                pixmap.scaled(
+                    150, 180,
+                    Qt.AspectRatioMode.KeepAspectRatio,
+                    Qt.TransformationMode.SmoothTransformation
+                )
+            )
         layout.addWidget(self.image_label, alignment=Qt.AlignmentFlag.AlignCenter)
 
         # Name
@@ -66,7 +72,7 @@ class AboutWindow(QWidget):
         layout.addWidget(self.link_label)
 
         # GitHub link
-        github_url = "https://github.com/Dor-Isashar/Exercise4"
+        github_url = "https://github.com/Dor-Isashar/Exercise5"
         self.github_label = QLabel(
             f'<a href="{github_url}" style="color: #a6e3a1; text-decoration: none;">GitHub Repository</a>'
         )
@@ -74,3 +80,13 @@ class AboutWindow(QWidget):
         self.github_label.setOpenExternalLinks(True)
         self.github_label.setStyleSheet("font-size: 14px; font-weight: bold;")
         layout.addWidget(self.github_label)
+
+        # Email link
+        email = "disashar@gmail.com"
+        self.email_label = QLabel(
+            f'<a href="mailto:{email}" style="color: #fab387; text-decoration: none;">{email}</a>'
+        )
+        self.email_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.email_label.setOpenExternalLinks(True)
+        self.email_label.setStyleSheet("font-size: 14px; font-weight: bold;")
+        layout.addWidget(self.email_label)
