@@ -1,5 +1,5 @@
 import sys
-from PySide6.QtWidgets import QApplication, QWidget, QVBoxLayout, QHBoxLayout, QGridLayout,QLabel, QSlider, QDoubleSpinBox, QPushButton, QFrame,QCheckBox
+from PySide6.QtWidgets import QApplication, QWidget, QVBoxLayout, QHBoxLayout, QGridLayout,QLabel, QSlider, QDoubleSpinBox, QPushButton, QFrame,QCheckBox, QComboBox
 from PySide6.QtCore import Qt, QTimer
 
 from GraphWindow import GraphWindow
@@ -11,6 +11,15 @@ class HeatTransfer(QWidget):
         super().__init__()
         self.graph_window = GraphWindow(self)
         self.about_window = AboutWindow()
+        
+        self.materials = {
+            "Custom": None,
+            "Iron": 0.45,
+            "Copper": 0.39,
+            "Aluminum": 0.90,
+            "Water": 4.18,
+            "Gold": 0.13
+        }
         
         self.body_1 = None
         self.body_2 = None
@@ -98,13 +107,21 @@ class HeatTransfer(QWidget):
         self.hcap_1_spin.setRange(0.01, 100.0)
         self.hcap_1_spin.setValue(0.48)
         self.hcap_1_spin.setSuffix(" J/kg°C")
+        self.hcap_1_spin.valueChanged.connect(self.hcap_1_manual_changed)
 
+        self.material_1_combo = QComboBox()
+        self.material_1_combo.addItems(self.materials.keys())
+        self.material_1_combo.currentTextChanged.connect(self.material_1_changed)
+        
         left_grid.addWidget(QLabel("Temp."), 0, 0)
         left_grid.addWidget(self.temp_1_label, 0, 1)
         left_grid.addWidget(QLabel("Mass"), 1, 0)
         left_grid.addWidget(self.mass_1_spin, 1, 1)
         left_grid.addWidget(QLabel("H. Cap."), 2, 0)
         left_grid.addWidget(self.hcap_1_spin, 2, 1)
+        left_grid.addWidget(QLabel("Material"), 3, 0)
+        left_grid.addWidget(self.material_1_combo, 3, 1)
+        
 
         center_buttons = QVBoxLayout()
         self.start_btn = QPushButton("Start")
@@ -143,6 +160,11 @@ class HeatTransfer(QWidget):
         self.hcap_2_spin.setRange(0.01, 100.0)
         self.hcap_2_spin.setValue(0.48)
         self.hcap_2_spin.setSuffix(" J/kg°C")
+        self.hcap_2_spin.valueChanged.connect(self.hcap_2_manual_changed)
+
+        self.material_2_combo = QComboBox()
+        self.material_2_combo.addItems(self.materials.keys())
+        self.material_2_combo.currentTextChanged.connect(self.material_2_changed)
 
         right_grid.addWidget(self.temp_2_label, 0, 0)
         right_grid.addWidget(QLabel("Temp."), 0, 1)
@@ -150,6 +172,8 @@ class HeatTransfer(QWidget):
         right_grid.addWidget(QLabel("Mass"), 1, 1)
         right_grid.addWidget(self.hcap_2_spin, 2, 0)
         right_grid.addWidget(QLabel("H. Cap."), 2, 1)
+        right_grid.addWidget(self.material_2_combo, 3, 0)
+        right_grid.addWidget(QLabel("Material"), 3, 1)
 
         bottom_layout.addLayout(left_grid)
         bottom_layout.addSpacing(20)
@@ -231,6 +255,30 @@ class HeatTransfer(QWidget):
             self.timer.stop()
             self.start_btn.setChecked(False)
             self.start_btn.setText("Start")
+            
+    def material_1_changed(self, material_name):
+        hcap = self.materials[material_name]
+        if hcap is not None:
+            self.hcap_1_spin.blockSignals(True)
+            self.hcap_1_spin.setValue(hcap)
+            self.hcap_1_spin.blockSignals(False)
+
+    def hcap_1_manual_changed(self):
+        self.material_1_combo.blockSignals(True)
+        self.material_1_combo.setCurrentText("Custom")
+        self.material_1_combo.blockSignals(False)
+
+    def material_2_changed(self, material_name):
+        hcap = self.materials[material_name]
+        if hcap is not None:
+            self.hcap_2_spin.blockSignals(True)
+            self.hcap_2_spin.setValue(hcap)
+            self.hcap_2_spin.blockSignals(False)
+
+    def hcap_2_manual_changed(self):
+        self.material_2_combo.blockSignals(True)
+        self.material_2_combo.setCurrentText("Custom")
+        self.material_2_combo.blockSignals(False)
         
 if __name__ == "__main__":
     app = QApplication(sys.argv)
